@@ -31,7 +31,16 @@ function createApp({ walletRepo } = {}) {
   const app = express();
 
   // Security and utilities middleware
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          "upgrade-insecure-requests": null,
+        },
+      },
+    })
+  );
   app.use(cors()); // Default same-origin / permissive for dev
 
   if (!config.isTest && config.nodeEnv !== 'test') {
