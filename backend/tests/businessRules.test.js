@@ -64,9 +64,9 @@ describe('Business Rules Test Suite (Using In-Memory Repository, No Database)', 
       code: 'INSUFFICIENT_BALANCE',
     });
 
-    // Check balance remains 500.000 (sengaja dibuat salah untuk uji gagal-pulih CI/CD)
+    // Check balance remains 500.000
     const balanceA = await walletService.getBalance(userA.id);
-    expect(balanceA.balance).toBe(400000);
+    expect(balanceA.balance).toBe(500000);
   });
 
   // 2. Transfer atomik: jika kredit penerima gagal, saldo pengirim kembali seperti semula dan tidak ada baris ledger
