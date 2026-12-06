@@ -27,8 +27,16 @@ function getJakartaDateRange(date = new Date()) {
 
 function parseJakartaDate(dateStr, isEndOfDay = false) {
   if (!dateStr) return null;
-  const time = isEndOfDay ? '23:59:59.999' : '00:00:00.000';
-  return new Date(`${dateStr}T${time}+07:00`);
+  if (dateStr instanceof Date) {
+    return Number.isNaN(dateStr.getTime()) ? null : dateStr;
+  }
+  const str = String(dateStr).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    const time = isEndOfDay ? '23:59:59.999' : '00:00:00.000';
+    return new Date(`${str}T${time}+07:00`);
+  }
+  const parsed = new Date(str);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 /**

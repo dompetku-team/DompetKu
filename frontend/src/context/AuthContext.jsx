@@ -11,7 +11,11 @@ export function AuthProvider({ children }) {
   });
   const [wallet, setWallet] = useState(() => {
     const savedUser = localStorage.getItem('user');
-    return savedUser?.wallet || null;
+    try {
+      return savedUser ? JSON.parse(savedUser)?.wallet || null : null;
+    } catch {
+      return null;
+    }
   });
   const [loading, setLoading] = useState(true);
 

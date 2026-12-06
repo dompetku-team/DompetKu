@@ -22,7 +22,7 @@ class WalletService {
 
   validateAmount(amount) {
     const num = Number(amount);
-    if (!Number.isInteger(num) || num < 1000) {
+    if (!Number.isSafeInteger(num) || num < 1000) {
       throw new AppError(
         422,
         'INVALID_AMOUNT',
@@ -486,8 +486,8 @@ class WalletService {
     }
 
     const dateList = getLastNDaysJakarta(days);
-    const startDate = parseJakartaDate(dateList[0], false).toISOString();
-    const endDate = parseJakartaDate(dateList[dateList.length - 1], true).toISOString();
+    const startDate = parseJakartaDate(dateList[0], false);
+    const endDate = parseJakartaDate(dateList[dateList.length - 1], true);
 
     const transactions = await this.walletRepo.findTransactionsByWalletId(wallet.id, {
       from: startDate,
@@ -627,8 +627,8 @@ class WalletService {
 
     const filterObj = {
       type: type || undefined,
-      from: from ? parseJakartaDate(from, false)?.toISOString() : undefined,
-      to: to ? parseJakartaDate(to, true)?.toISOString() : undefined,
+      from: from ? parseJakartaDate(from, false) || undefined : undefined,
+      to: to ? parseJakartaDate(to, true) || undefined : undefined,
       q: q || undefined,
     };
 

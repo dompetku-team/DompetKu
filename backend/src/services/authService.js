@@ -143,7 +143,7 @@ class AuthService {
       if (!isOldMatch) {
         const attempts = (user.pin_attempts || 0) + 1;
         if (attempts >= 5) {
-          const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+          const lockedUntil = new Date(Date.now() + 15 * 60 * 1000);
           await this.walletRepo.updateUser(user.id, {
             pin_attempts: attempts,
             pin_locked_until: lockedUntil,
@@ -202,7 +202,7 @@ class AuthService {
     if (!isMatch) {
       const attempts = (user.pin_attempts || 0) + 1;
       if (attempts >= 5) {
-        const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+        const lockedUntil = new Date(Date.now() + 15 * 60 * 1000);
         await this.walletRepo.updateUser(user.id, {
           pin_attempts: attempts,
           pin_locked_until: lockedUntil,
@@ -260,6 +260,9 @@ class AuthService {
   }
 
   async changePassword(userId, { old_password, new_password }) {
+    if (!old_password) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Password lama wajib diisi');
+    }
     if (!new_password || new_password.length < 8) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Password baru minimal 8 karakter');
     }
