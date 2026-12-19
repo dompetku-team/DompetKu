@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { generateUUID } from '../utils/uuid';
 
 const api = axios.create({
   baseURL: '',
@@ -34,18 +35,6 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-// Helper for generating UUID idempotency keys
-export const generateIdempotencyKey = () => {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-};
 
 export const authApi = {
   login: async (credentials) => {
@@ -83,7 +72,7 @@ export const walletApi = {
     return res.data;
   },
   topup: async ({ amount, idempotencyKey }) => {
-    const key = idempotencyKey || generateIdempotencyKey();
+    const key = idempotencyKey || generateUUID();
     const res = await api.post(
       '/api/wallet/topup',
       { amount: Number(amount) },
@@ -92,7 +81,7 @@ export const walletApi = {
     return res.data;
   },
   transfer: async ({ to_wallet_number, amount, pin, description, idempotencyKey }) => {
-    const key = idempotencyKey || generateIdempotencyKey();
+    const key = idempotencyKey || generateUUID();
     const res = await api.post(
       '/api/wallet/transfer',
       {
@@ -106,7 +95,7 @@ export const walletApi = {
     return res.data;
   },
   pay: async ({ merchant_code, amount, pin, note, idempotencyKey }) => {
-    const key = idempotencyKey || generateIdempotencyKey();
+    const key = idempotencyKey || generateUUID();
     const res = await api.post(
       '/api/wallet/pay',
       {

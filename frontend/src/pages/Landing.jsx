@@ -1,4 +1,5 @@
 import React from 'react';
+import { APP_VERSION } from '../config/app';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -126,7 +127,7 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-dark-border py-6 text-center text-xs text-slate-400">
-        <p>DompetKu &copy; 2026. Aplikasi Dompet Digital Kantin Kampus.</p>
+        <p>DompetKu v{APP_VERSION} &copy; 2026. Aplikasi Dompet Digital Kantin Kampus.</p>
       </footer>
     </div>
   );

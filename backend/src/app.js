@@ -19,8 +19,13 @@ const createMerchantRouter = require('./routes/merchantRoutes');
 const createContactRouter = require('./routes/contactRoutes');
 const createProfileRouter = require('./routes/profileRoutes');
 const { errorHandler, AppError } = require('./middleware/errorHandler');
+const { authLimiter } = require('./middleware/rateLimiter');
 
-function createApp({ walletRepo } = {}) {
+function createApp({
+  walletRepo,
+  trustProxy = config.trustProxy,
+  authLimiter: configuredAuthLimiter = authLimiter,
+} = {}) {
   const repository = walletRepo || new MySqlWalletRepository();
 
   const authService = new AuthService(repository);
@@ -30,13 +35,20 @@ function createApp({ walletRepo } = {}) {
 
   const app = express();
 
+  if (trustProxy !== false) {
+    app.set('trust proxy', trustProxy);
+  }
+
   // Security and utilities middleware
   app.use(
     helmet({
+      hsts: config.forceHttps ? undefined : false,
       contentSecurityPolicy: {
         useDefaults: true,
         directives: {
           "upgrade-insecure-requests": null,
+          'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
         },
       },
     })
@@ -59,7 +71,7 @@ function createApp({ walletRepo } = {}) {
 
   // Mount API & Health routes
   app.use('/', createHealthRouter(healthService));
-  app.use('/api/auth', createAuthRouter(authService));
+  app.use('/api/auth', createAuthRouter(authService, configuredAuthLimiter));
   app.use('/api/me', createProfileRouter(authService));
   app.use('/api/wallet', createWalletRouter(walletService));
   app.use('/api/merchants', createMerchantRouter(walletService));

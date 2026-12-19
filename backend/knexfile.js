@@ -1,4 +1,5 @@
 const config = require('./src/config/env');
+const buildDbConnection = require('./src/config/dbConnection');
 
 /**
  * @type { Object.<string, import("knex").Knex.Config> }
@@ -6,14 +7,7 @@ const config = require('./src/config/env');
 module.exports = {
   development: {
     client: 'mysql2',
-    connection: {
-      host: config.db.host,
-      port: config.db.port,
-      user: config.db.user,
-      password: config.db.password,
-      database: config.db.database,
-      timezone: '+07:00',
-    },
+    connection: buildDbConnection(config.db),
     pool: {
       min: 2,
       max: 10,
@@ -29,14 +23,7 @@ module.exports = {
 
   production: {
     client: 'mysql2',
-    connection: {
-      host: config.db.host,
-      port: config.db.port,
-      user: config.db.user,
-      password: config.db.password,
-      database: config.db.database,
-      timezone: '+07:00',
-    },
+    connection: buildDbConnection(config.db),
     pool: {
       min: 2,
       max: 20,

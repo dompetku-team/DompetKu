@@ -1,10 +1,20 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
+function parseTrustProxy(value) {
+  const normalized = value && value.trim();
+  if (!normalized || normalized.toLowerCase() === 'false') return false;
+  if (normalized.toLowerCase() === 'true') return true;
+  if (/^\d+$/.test(normalized)) return Number(normalized);
+  return normalized;
+}
+
 const config = {
   port: parseInt(process.env.PORT, 10) || 8000,
   nodeEnv: process.env.NODE_ENV || 'development',
   isTest: process.env.NODE_ENV === 'test',
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  forceHttps: process.env.FORCE_HTTPS === 'true',
   
   db: {
     host: process.env.DB_HOST || '127.0.0.1',

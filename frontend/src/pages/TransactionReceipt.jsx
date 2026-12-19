@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { walletApi } from '../services/api';
 import { formatRupiah, formatDate } from '../utils/formatters';
+import { copyToClipboard } from '../utils/clipboard';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import { Skeleton } from '../components/Skeleton';
@@ -40,12 +41,16 @@ export default function TransactionReceipt() {
     loadTx();
   }, [id, showToast]);
 
-  const handleCopyRef = () => {
+  const handleCopyRef = async () => {
     if (!transaction?.reference_id) return;
-    navigator.clipboard.writeText(transaction.reference_id);
-    setCopiedRef(true);
-    showToast('Reference ID berhasil disalin!');
-    setTimeout(() => setCopiedRef(false), 2000);
+    try {
+      await copyToClipboard(transaction.reference_id);
+      setCopiedRef(true);
+      showToast('Reference ID berhasil disalin!');
+      setTimeout(() => setCopiedRef(false), 2000);
+    } catch {
+      showToast('Gagal menyalin Reference ID', 'error');
+    }
   };
 
   const handlePrint = () => {

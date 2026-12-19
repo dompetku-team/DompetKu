@@ -88,6 +88,13 @@ backend/
    cp .env.example .env
    ```
 
+### Pengaturan deployment
+
+- Server bind ke `0.0.0.0` dan memakai `PORT` (fallback `8000`). Docker Compose memakai `APP_PORT` untuk port HTTP host.
+- `DB_SSL` default `false`. Untuk MySQL Flexible Server, set `DB_SSL=true`; koneksi memverifikasi sertifikat server. Isi `DB_SSL_CA_PATH` dengan path file CA bila CA khusus diperlukan. Opsi ini berlaku untuk runtime, migrasi, dan seeder.
+- `TRUST_PROXY` kosong secara default. Di App Service, set sesuai jumlah hop proxy tepercaya (umumnya `1`) agar alamat klien dan rate limit dibaca dengan benar.
+- `FORCE_HTTPS=true` hanya bila HTTPS dipaksakan di depan aplikasi; ini mengaktifkan header HSTS. Biarkan tidak aktif untuk akses HTTP langsung di VM.
+
 ---
 
 ## Migrasi & Seeder Database

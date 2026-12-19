@@ -4,7 +4,8 @@ import AmountInput from './AmountInput';
 import Button from './Button';
 import Input from './Input';
 import PinPad from './PinPad';
-import { walletApi, contactApi, generateIdempotencyKey } from '../services/api';
+import { walletApi, contactApi } from '../services/api';
+import { generateUUID } from '../utils/uuid';
 import { getErrorMessage } from '../utils/errorHandler';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -35,7 +36,7 @@ export default function TransferWizard({ isOpen, onClose, onSuccess, initialCont
   const [pinError, setPinError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [idempotencyKey, setIdempotencyKey] = useState(() => generateIdempotencyKey());
+  const [idempotencyKey, setIdempotencyKey] = useState(() => generateUUID());
   const [transactionResult, setTransactionResult] = useState(null);
 
   // Saving contact state
@@ -47,7 +48,7 @@ export default function TransferWizard({ isOpen, onClose, onSuccess, initialCont
     if (isOpen) {
       fetchContacts();
       fetchLimit();
-      setIdempotencyKey(generateIdempotencyKey());
+      setIdempotencyKey(generateUUID());
       if (initialContact) {
         setWalletNumber(initialContact.wallet_number);
         handleLookup(initialContact.wallet_number);
