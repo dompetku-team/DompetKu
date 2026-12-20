@@ -1,6 +1,7 @@
 const request = require('supertest');
 const { createApp } = require('../src/app');
 const InMemoryWalletRepository = require('../src/repositories/walletRepository.memory');
+const { createAuthLimiter } = require('../src/middleware/rateLimiter');
 
 describe('API Endpoints Test Suite (Integration with In-Memory Repository)', () => {
   let app;
@@ -29,6 +30,30 @@ describe('API Endpoints Test Suite (Integration with In-Memory Repository)', () 
       status: 'error',
       database: 'disconnected',
     });
+  });
+
+  test('CSP default tidak memaksa upgrade ke HTTPS', async () => {
+    const res = await request(app).get('/health');
+
+    expect(res.headers['content-security-policy']).not.toMatch(/upgrade-insecure-requests/i);
+    expect(res.headers).not.toHaveProperty('strict-transport-security');
+  });
+
+  test('proxy tepercaya menerima X-Forwarded-For bersama express-rate-limit', async () => {
+    app = createApp({
+      walletRepo: repo,
+      trustProxy: 1,
+      authLimiter: createAuthLimiter({ enabled: true, max: 10 }),
+    });
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .send({ email: 'unknown@kampus.id', password: 'wrong-password' });
+
+    expect(app.get('trust proxy')).toBe(1);
+    expect(res.status).toBe(401);
+    expect(res.headers).toHaveProperty('ratelimit-limit', '10');
   });
 
   // 9. register -> login -> balance berjalan

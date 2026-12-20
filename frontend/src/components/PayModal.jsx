@@ -4,7 +4,8 @@ import AmountInput from './AmountInput';
 import Button from './Button';
 import Input from './Input';
 import PinPad from './PinPad';
-import { merchantApi, walletApi, generateIdempotencyKey } from '../services/api';
+import { merchantApi, walletApi } from '../services/api';
+import { generateUUID } from '../utils/uuid';
 import { getErrorMessage } from '../utils/errorHandler';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -32,13 +33,13 @@ export default function PayModal({ isOpen, onClose, onSuccess }) {
   const [pinError, setPinError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [idempotencyKey, setIdempotencyKey] = useState(() => generateIdempotencyKey());
+  const [idempotencyKey, setIdempotencyKey] = useState(() => generateUUID());
   const [payResult, setPayResult] = useState(null);
 
   useEffect(() => {
     if (isOpen) {
       fetchMerchants();
-      setIdempotencyKey(generateIdempotencyKey());
+      setIdempotencyKey(generateUUID());
     } else {
       resetForm();
     }

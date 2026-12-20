@@ -15,11 +15,11 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password wajib diisi'),
 });
 
-function createAuthRouter(authService) {
+function createAuthRouter(authService, limiter = authLimiter) {
   const router = express.Router();
 
   // Rate limit all /api/auth routes
-  router.use(authLimiter);
+  router.use(limiter);
 
   router.post('/register', validate(registerSchema), async (req, res, next) => {
     try {

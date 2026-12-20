@@ -1,12 +1,14 @@
 const rateLimit = require('express-rate-limit');
 const config = require('../config/env');
 
-const authLimiter =
-  config.isTest || process.env.NODE_ENV === 'test'
-    ? (req, res, next) => next()
-    : rateLimit({
+function createAuthLimiter({
+  enabled = !(config.isTest || process.env.NODE_ENV === 'test'),
+  max = 20,
+} = {}) {
+  return enabled
+    ? rateLimit({
         windowMs: 60 * 1000, // 1 minute
-        max: 20,
+        max,
         standardHeaders: true,
         legacyHeaders: false,
         message: {
@@ -15,8 +17,13 @@ const authLimiter =
             message: 'Terlalu banyak permintaan autentikasi. Silakan coba lagi nanti.',
           },
         },
-      });
+      })
+    : (req, res, next) => next();
+}
+
+const authLimiter = createAuthLimiter();
 
 module.exports = {
   authLimiter,
+  createAuthLimiter,
 };

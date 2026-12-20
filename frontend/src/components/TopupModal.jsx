@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import Modal from './Modal';
 import AmountInput from './AmountInput';
 import Button from './Button';
-import { walletApi, generateIdempotencyKey } from '../services/api';
+import { walletApi } from '../services/api';
+import { generateUUID } from '../utils/uuid';
 import { getErrorMessage } from '../utils/errorHandler';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -17,13 +18,13 @@ export default function TopupModal({ isOpen, onClose, onSuccess }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successData, setSuccessData] = useState(null);
-  const [idempotencyKey, setIdempotencyKey] = useState(() => generateIdempotencyKey());
+  const [idempotencyKey, setIdempotencyKey] = useState(() => generateUUID());
 
   const handleClose = () => {
     setAmount('');
     setError('');
     setSuccessData(null);
-    setIdempotencyKey(generateIdempotencyKey());
+    setIdempotencyKey(generateUUID());
     onClose();
   };
 

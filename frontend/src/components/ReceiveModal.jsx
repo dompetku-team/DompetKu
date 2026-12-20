@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Copy, Share2, Check, QrCode } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
 
 export default function ReceiveModal({ isOpen, onClose }) {
   const { user, wallet } = useAuth();
@@ -13,27 +14,29 @@ export default function ReceiveModal({ isOpen, onClose }) {
 
   const walletNumber = wallet?.wallet_number || user?.wallet?.wallet_number || '';
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!walletNumber) return;
-    navigator.clipboard.writeText(walletNumber);
-    setCopied(true);
-    showToast('Nomor dompet berhasil disalin!');
-    setTimeout(() => setCopied(false), 2500);
+    try {
+      await copyToClipboard(walletNumber);
+      setCopied(true);
+      showToast('Nomor dompet berhasil disalin!');
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      showToast('Gagal menyalin nomor dompet', 'error');
+    }
   };
 
   const handleShare = async () => {
-    if (!walletNumber) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Nomor DompetKu Saya',
-          text: `Halo, transfer saldo kantin kampus ke nomor DompetKu saya: ${walletNumber} (${user?.name || 'Mahasiswa'})`,
-        });
-      } catch (e) {
-        // user canceled or not supported
+    if (!walletNumber || typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({
+        title: 'Nomor DompetKu Saya',
+        text: `Halo, transfer saldo kantin kampus ke nomor DompetKu saya: ${walletNumber} (${user?.name || 'Mahasiswa'})`,
+      });
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        showToast('Gagal membagikan nomor dompet', 'error');
       }
-    } else {
-      handleCopy();
     }
   };
 
@@ -66,7 +69,13 @@ export default function ReceiveModal({ isOpen, onClose }) {
         </p>
 
         {/* Buttons */}
-        <div className="grid grid-cols-2 gap-3 w-full">
+        <div
+          className={`grid ${
+            typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+              ? 'grid-cols-2'
+              : 'grid-cols-1'
+          } gap-3 w-full`}
+        >
           <Button
             variant="outline"
             fullWidth
@@ -75,14 +84,16 @@ export default function ReceiveModal({ isOpen, onClose }) {
           >
             {copied ? 'Tersalin!' : 'Salin Nomor'}
           </Button>
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={handleShare}
-            icon={Share2}
-          >
-            Bagikan QR
-          </Button>
+          {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+            <Button
+              variant="primary"
+              fullWidth
+              onClick={handleShare}
+              icon={Share2}
+            >
+              Bagikan QR
+            </Button>
+          )}
         </div>
       </div>
     </Modal>

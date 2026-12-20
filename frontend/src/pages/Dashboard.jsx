@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { walletApi, contactApi } from '../services/api';
 import { formatRupiah, formatDate } from '../utils/formatters';
+import { copyToClipboard } from '../utils/clipboard';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import { BalanceCardSkeleton, TransactionListSkeleton } from '../components/Skeleton';
@@ -81,12 +82,16 @@ export default function Dashboard() {
     localStorage.setItem('dompetku_show_balance', String(next));
   };
 
-  const copyWalletNumber = () => {
+  const copyWalletNumber = async () => {
     if (!wallet?.wallet_number) return;
-    navigator.clipboard.writeText(wallet.wallet_number);
-    setCopiedNumber(true);
-    showToast('Nomor dompet berhasil disalin!');
-    setTimeout(() => setCopiedNumber(false), 2000);
+    try {
+      await copyToClipboard(wallet.wallet_number);
+      setCopiedNumber(true);
+      showToast('Nomor dompet berhasil disalin!');
+      setTimeout(() => setCopiedNumber(false), 2000);
+    } catch {
+      showToast('Gagal menyalin nomor dompet', 'error');
+    }
   };
 
   const fetchDashboardData = useCallback(async () => {
