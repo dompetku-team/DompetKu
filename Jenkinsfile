@@ -86,15 +86,22 @@ pipeline {
     stage('Smoke Test') {
       steps {
         sh '''
+          LAST_RESP=""
           for i in $(seq 1 12); do
-            if RESP=$(docker compose exec -T app wget -qO- http://localhost:8000/health 2>/dev/null) && echo "$RESP" | grep -q '"status":"ok"'; then
-              echo "Health check OK: $RESP"
-              exit 0
+            if RESP=$(docker compose exec -T app wget -qO- http://127.0.0.1:8000/health 2>&1); then
+              LAST_RESP="$RESP"
+              if echo "$RESP" | grep -qE '"status"[[:space:]]*:[[:space:]]*"ok"'; then
+                echo "Health check OK: $RESP"
+                exit 0
+              fi
+              echo "Percobaan $i/12: /health belum ok -> $RESP"
+            else
+              LAST_RESP="$RESP"
+              echo "Percobaan $i/12: aplikasi belum siap -> $RESP"
             fi
-            echo "Percobaan $i/12: aplikasi belum sehat, tunggu 5 detik..."
             sleep 5
           done
-          echo "Smoke test GAGAL: /health tidak sehat"
+          echo "Smoke test GAGAL: /health tidak sehat. Respons terakhir: $LAST_RESP"
           exit 1
         '''
       }
